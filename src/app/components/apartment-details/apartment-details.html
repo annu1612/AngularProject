@@ -1,0 +1,277 @@
+<div class="details-container">
+  @if (apartment) {
+    <div class="back-button">
+      <button mat-button routerLink="/home">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Listings
+      </button>
+    </div>
+
+    <!-- Photo Gallery -->
+    <mat-card class="photo-gallery">
+      <div class="gallery-main">
+        @if (apartment.photos.length > 0) {
+          <img [src]="apartment.photos[currentPhotoIndex]" [alt]="apartment.title">
+          @if (apartment.photos.length > 1) {
+            <button mat-icon-button class="gallery-control prev" (click)="previousPhoto()">
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            <button mat-icon-button class="gallery-control next" (click)="nextPhoto()">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+            <div class="photo-counter">
+              {{ currentPhotoIndex + 1 }} / {{ apartment.photos.length }}
+            </div>
+          }
+        }
+      </div>
+    </mat-card>
+
+    <!-- Main Details -->
+    <div class="details-grid">
+      <div class="main-details">
+        <mat-card>
+          <mat-card-header>
+            <div class="header-content">
+              <div>
+                <h1>{{ apartment.title }}</h1>
+                <p class="location">
+                  <mat-icon>location_on</mat-icon>
+                  {{ apartment.address }}, {{ apartment.city }}, {{ apartment.state }} {{ apartment.zipCode }}
+                </p>
+              </div>
+              <button 
+                mat-fab 
+                [color]="isFavourite() ? 'warn' : 'primary'"
+                (click)="toggleFavourite()">
+                <mat-icon>{{ isFavourite() ? 'favorite' : 'favorite_border' }}</mat-icon>
+              </button>
+            </div>
+          </mat-card-header>
+
+          <mat-card-content>
+            <div class="price-section">
+              <h2 class="price">${{ apartment.price }}<span>/month</span></h2>
+              <p class="available">Available from {{ apartment.availableFrom | date:'mediumDate' }}</p>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="key-details">
+              <div class="detail-item">
+                <mat-icon>bed</mat-icon>
+                <div>
+                  <strong>{{ apartment.bedrooms }}</strong>
+                  <span>Bedrooms</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <mat-icon>bathtub</mat-icon>
+                <div>
+                  <strong>{{ apartment.bathrooms }}</strong>
+                  <span>Bathrooms</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <mat-icon>square_foot</mat-icon>
+                <div>
+                  <strong>{{ apartment.squareFeet }}</strong>
+                  <span>Sq Ft</span>
+                </div>
+              </div>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="description-section">
+              <h3>Description</h3>
+              <p>{{ apartment.description }}</p>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="features-section">
+              <h3>Features</h3>
+              <div class="features-list">
+                <div class="feature">
+                  <mat-icon>{{ apartment.isFurnished ? 'check_circle' : 'cancel' }}</mat-icon>
+                  <span>{{ apartment.isFurnished ? 'Furnished' : 'Not Furnished' }}</span>
+                </div>
+                <div class="feature">
+                  <mat-icon>{{ apartment.isVegetarianPreferred ? 'check_circle' : 'cancel' }}</mat-icon>
+                  <span>{{ apartment.isVegetarianPreferred ? 'Vegetarian Preferred' : 'No Dietary Preference' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="amenities-section">
+              <h3>Amenities</h3>
+              <div class="amenities-list">
+                @for (amenity of apartment.amenities; track amenity) {
+                  <mat-chip>
+                    <mat-icon>check</mat-icon>
+                    {{ amenity }}
+                  </mat-chip>
+                }
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <mat-card class="contact-card">
+          <mat-card-header>
+            <h3>Contact Landlord</h3>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="contact-info">
+              <div class="contact-item">
+                <mat-icon>person</mat-icon>
+                <div>
+                  <strong>{{ apartment.landlordName }}</strong>
+                </div>
+              </div>
+              <div class="contact-item">
+                <mat-icon>email</mat-icon>
+                <div>
+                  <a [href]="'mailto:' + apartment.landlordEmail">{{ apartment.landlordEmail }}</a>
+                </div>
+              </div>
+              <div class="contact-item">
+                <mat-icon>phone</mat-icon>
+                <div>
+                  <a [href]="'tel:' + apartment.landlordPhone">{{ apartment.landlordPhone }}</a>
+                </div>
+              </div>
+            </div>
+            <button mat-raised-button color="primary" class="full-width">
+              <mat-icon>email</mat-icon>
+              Send Inquiry
+            </button>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+
+    <!-- Comments Section -->
+    <mat-card class="comments-section">
+      <mat-card-header>
+        <h3>Questions & Comments</h3>
+      </mat-card-header>
+      <mat-card-content>
+        @if (authService.isAuthenticated()) {
+          <div class="add-comment">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Add a comment or question</mat-label>
+              <textarea 
+                matInput 
+                [formControl]="commentControl" 
+                rows="3"
+                placeholder="Ask a question or leave a comment..."></textarea>
+              @if (commentControl.hasError('required') && commentControl.touched) {
+                <mat-error>Comment is required</mat-error>
+              }
+              @if (commentControl.hasError('minlength')) {
+                <mat-error>Comment must be at least 3 characters</mat-error>
+              }
+            </mat-form-field>
+            <button 
+              mat-raised-button 
+              color="primary" 
+              (click)="addComment()"
+              [disabled]="commentControl.invalid">
+              Post Comment
+            </button>
+          </div>
+        } @else {
+          <div class="auth-message">
+            <p>Please <a routerLink="/login">login</a> to add comments</p>
+          </div>
+        }
+
+        <mat-divider></mat-divider>
+
+        <div class="comments-list">
+          @if (comments.length > 0) {
+            @for (comment of comments; track comment.id) {
+              <div class="comment">
+                <div class="comment-header">
+                  <mat-icon>account_circle</mat-icon>
+                  <strong>{{ comment.userName }}</strong>
+                  <span class="comment-date">{{ formatDate(comment.createdAt) }}</span>
+                </div>
+                <div class="comment-body">
+                  <p>{{ comment.text }}</p>
+                </div>
+                <div class="comment-actions">
+                  @if (authService.isAuthenticated()) {
+                    <button mat-button (click)="showReplyBox(comment.id)">
+                      <mat-icon>reply</mat-icon>
+                      Reply
+                    </button>
+                  }
+                </div>
+
+                @if (activeReplyId === comment.id) {
+                  <div class="reply-box">
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-label>Write a reply</mat-label>
+                      <textarea 
+                        matInput 
+                        [formControl]="getReplyControl(comment.id)" 
+                        rows="2"></textarea>
+                    </mat-form-field>
+                    <div class="reply-actions">
+                      <button 
+                        mat-raised-button 
+                        color="primary" 
+                        (click)="addReply(comment.id)"
+                        [disabled]="getReplyControl(comment.id).invalid">
+                        Post Reply
+                      </button>
+                      <button mat-button (click)="cancelReply()">Cancel</button>
+                    </div>
+                  </div>
+                }
+
+                @if (comment.replies && comment.replies.length > 0) {
+                  <div class="replies">
+                    @for (reply of comment.replies; track reply.id) {
+                      <div class="reply">
+                        <div class="comment-header">
+                          <mat-icon>account_circle</mat-icon>
+                          <strong>{{ reply.userName }}</strong>
+                          <span class="comment-date">{{ formatDate(reply.createdAt) }}</span>
+                        </div>
+                        <div class="comment-body">
+                          <p>{{ reply.text }}</p>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          } @else {
+            <div class="no-comments">
+              <mat-icon>chat_bubble_outline</mat-icon>
+              <p>No comments yet. Be the first to comment!</p>
+            </div>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <div class="not-found">
+      <mat-icon>error_outline</mat-icon>
+      <h2>Apartment Not Found</h2>
+      <button mat-raised-button color="primary" routerLink="/home">
+        Back to Home
+      </button>
+    </div>
+  }
+</div>

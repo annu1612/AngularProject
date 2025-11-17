@@ -1,0 +1,51 @@
+<div class="favourites-container">
+  <h2>My Favourites</h2>
+  
+  @if (favouriteApartments.length > 0) {
+    <div class="apartments-grid">
+      @for (apartment of favouriteApartments; track apartment.id) {
+        <mat-card class="apartment-card" [routerLink]="['/apartment-details', apartment.id]">
+          <div class="card-image-container">
+            <img mat-card-image [src]="apartment.photos[0]" [alt]="apartment.title">
+            <button 
+              mat-icon-button 
+              class="favourite-btn"
+              (click)="removeFavourite(apartment.id, $event)">
+              
+            </button>
+          </div>
+          
+          <mat-card-content>
+            <h3>{{ apartment.title }}</h3>
+            <p class="location">
+              <mat-icon>location_on</mat-icon>
+              {{ apartment.location }}, {{ apartment.city }}
+            </p>
+            
+            <div class="details">
+              <span><mat-icon>bed</mat-icon> {{ apartment.bedrooms }}</span>
+              <span><mat-icon>bathtub</mat-icon> {{ apartment.bathrooms }}</span>
+              <span><mat-icon>square_foot</mat-icon> {{ apartment.squareFeet }} sqft</span>
+            </div>
+
+            <div class="card-footer">
+              <p class="price">${{ apartment.price }}<span>/month</span></p>
+              <button mat-raised-button color="primary" (click)="$event.stopPropagation()">
+                View Details
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  } @else {
+    <div class="no-favourites">
+  
+      <h3>No Favourites Yet</h3>
+      <p>Start adding apartments to your favourites to see them here</p>
+      <button mat-raised-button color="primary" routerLink="/home">
+        Browse Apartments
+      </button>
+    </div>
+  }
+</div>

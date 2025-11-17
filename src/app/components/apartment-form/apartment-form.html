@@ -1,0 +1,204 @@
+<div class="form-container">
+  <mat-card>
+    <mat-card-header>
+      <h2>Post Your Apartment</h2>
+    
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="apartmentForm">
+        <h3>Basic Information</h3>
+        
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Title</mat-label>
+          <input matInput formControlName="title" placeholder="e.g., Modern 2BR Apartment in Downtown">
+          @if (apartmentForm.get('title')?.invalid && apartmentForm.get('title')?.touched) {
+            <mat-error>{{ getErrorMessage('title') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Description</mat-label>
+          <textarea matInput formControlName="description" rows="4" placeholder="Describe your apartment..."></textarea>
+          @if (apartmentForm.get('description')?.invalid && apartmentForm.get('description')?.touched) {
+            <mat-error>{{ getErrorMessage('description') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <h3>Location</h3>
+        
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Location/Area</mat-label>
+          <input matInput formControlName="location" placeholder="e.g., Downtown, Upper West Side">
+          @if (apartmentForm.get('location')?.invalid && apartmentForm.get('location')?.touched) {
+            <mat-error>{{ getErrorMessage('location') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Street Address</mat-label>
+          <input matInput formControlName="address" placeholder="123 Main Street">
+          @if (apartmentForm.get('address')?.invalid && apartmentForm.get('address')?.touched) {
+            <mat-error>{{ getErrorMessage('address') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="row">
+          <mat-form-field appearance="outline" class="flex-1">
+            <mat-label>City</mat-label>
+            <input matInput formControlName="city">
+            @if (apartmentForm.get('city')?.invalid && apartmentForm.get('city')?.touched) {
+              <mat-error>{{ getErrorMessage('city') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="flex-1">
+            <mat-label>State</mat-label>
+            <input matInput formControlName="state">
+            @if (apartmentForm.get('state')?.invalid && apartmentForm.get('state')?.touched) {
+              <mat-error>{{ getErrorMessage('state') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="flex-1">
+            <mat-label>ZIP Code</mat-label>
+            <input matInput formControlName="zipCode">
+            @if (apartmentForm.get('zipCode')?.invalid && apartmentForm.get('zipCode')?.touched) {
+              <mat-error>{{ getErrorMessage('zipCode') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <h3>Property Details</h3>
+
+        <div class="row">
+          <mat-form-field appearance="outline" class="flex-1">
+            <mat-label>Monthly Rent ($)</mat-label>
+            <input matInput type="number" formControlName="price">
+            @if (apartmentForm.get('price')?.invalid && apartmentForm.get('price')?.touched) {
+              <mat-error>{{ getErrorMessage('price') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="flex-1">
+            <mat-label>Bedrooms</mat-label>
+            <input matInput type="number" formControlName="bedrooms">
+            @if (apartmentForm.get('bedrooms')?.invalid && apartmentForm.get('bedrooms')?.touched) {
+              <mat-error>{{ getErrorMessage('bedrooms') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="flex-1">
+            <mat-label>Bathrooms</mat-label>
+            <input matInput type="number" formControlName="bathrooms">
+            @if (apartmentForm.get('bathrooms')?.invalid && apartmentForm.get('bathrooms')?.touched) {
+              <mat-error>{{ getErrorMessage('bathrooms') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="flex-1">
+            <mat-label>Square Feet</mat-label>
+            <input matInput type="number" formControlName="squareFeet">
+            @if (apartmentForm.get('squareFeet')?.invalid && apartmentForm.get('squareFeet')?.touched) {
+              <mat-error>{{ getErrorMessage('squareFeet') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Available From</mat-label>
+          <input matInput [matDatepicker]="picker" formControlName="availableFrom">
+          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          @if (apartmentForm.get('availableFrom')?.invalid && apartmentForm.get('availableFrom')?.touched) {
+            <mat-error>{{ getErrorMessage('availableFrom') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <h3>Features</h3>
+
+        <div class="radio-group">
+          <label>Is the apartment furnished?</label>
+          <mat-radio-group formControlName="isFurnished">
+            <mat-radio-button [value]="true">Yes, Furnished</mat-radio-button>
+            <mat-radio-button [value]="false">No, Unfurnished</mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <div class="radio-group">
+          <label>Vegetarian preference?</label>
+          <mat-radio-group formControlName="isVegetarianPreferred">
+            <mat-radio-button [value]="true">Vegetarian Preferred</mat-radio-button>
+            <mat-radio-button [value]="false">No Preference</mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <h3>Amenities</h3>
+        <div class="amenities-grid" formArrayName="amenities">
+          @for (amenity of amenitiesList; track amenity; let i = $index) {
+            <mat-checkbox [formControlName]="i">{{ amenity }}</mat-checkbox>
+          }
+        </div>
+
+        <h3>Photos</h3>
+        <div class="photo-input">
+          <mat-form-field appearance="outline" class="flex-1">
+            <mat-label>Photo URL</mat-label>
+            <input matInput [(ngModel)]="photoUrl" [ngModelOptions]="{standalone: true}" placeholder="https://example.com/photo.jpg">
+          </mat-form-field>
+          <button mat-raised-button type="button" (click)="addPhoto()" [disabled]="!photoUrl">
+          
+            Add Photo
+          </button>
+        </div>
+
+        <div class="photos-list" formArrayName="photos">
+          @for (photo of photos.controls; track photo; let i = $index) {
+            <div class="photo-item">
+              <img [src]="photo.value" alt="Photo preview">
+              <button mat-icon-button color="warn" type="button" (click)="removePhoto(i)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
+
+        <h3>Contact Information</h3>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Contact Email</mat-label>
+          <input matInput type="email" formControlName="landlordEmail">
+        
+          @if (apartmentForm.get('landlordEmail')?.invalid && apartmentForm.get('landlordEmail')?.touched) {
+            <mat-error>{{ getErrorMessage('landlordEmail') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Contact Phone</mat-label>
+          <input matInput formControlName="landlordPhone">
+        
+          @if (apartmentForm.get('landlordPhone')?.invalid && apartmentForm.get('landlordPhone')?.touched) {
+            <mat-error>{{ getErrorMessage('landlordPhone') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-checkbox formControlName="isFeatured">
+          Mark as Featured (appears in carousel)
+        </mat-checkbox>
+
+        <div class="form-actions">
+          <button mat-raised-button color="accent" type="button" (click)="onPreview()" [disabled]="apartmentForm.invalid">
+          
+            Preview
+          </button>
+          <button mat-raised-button color="primary" type="button" (click)="onSubmit()" [disabled]="apartmentForm.invalid">
+        
+            Submit
+          </button>
+          <button mat-button type="button" routerLink="/home">Cancel</button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

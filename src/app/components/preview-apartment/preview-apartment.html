@@ -1,0 +1,132 @@
+<div class="preview-container">
+  @if (apartmentData) {
+    <div class="preview-header">
+      <h2><mat-icon>visibility</mat-icon> Preview Your Listing</h2>
+      <p>Review your apartment details before submitting</p>
+    </div>
+
+    <mat-card class="photo-gallery">
+      @if (apartmentData.photos.length > 0) {
+        <div class="gallery-main">
+          <img [src]="apartmentData.photos[currentPhotoIndex]" [alt]="apartmentData.title">
+          @if (apartmentData.photos.length > 1) {
+            <button mat-icon-button class="gallery-control prev" (click)="previousPhoto()">
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            <button mat-icon-button class="gallery-control next" (click)="nextPhoto()">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+            <div class="photo-counter">
+              {{ currentPhotoIndex + 1 }} / {{ apartmentData.photos.length }}
+            </div>
+          }
+        </div>
+      }
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <h1>{{ apartmentData.title }}</h1>
+        <p class="location">
+          <mat-icon>location_on</mat-icon>
+          {{ apartmentData.address }}, {{ apartmentData.city }}, {{ apartmentData.state }} {{ apartmentData.zipCode }}
+        </p>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="price-section">
+          <h2 class="price">${{ apartmentData.price }}<span>/month</span></h2>
+          <p class="available">Available from {{ apartmentData.availableFrom | date:'mediumDate' }}</p>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="key-details">
+          <div class="detail-item">
+            <mat-icon>bed</mat-icon>
+            <div>
+              <strong>{{ apartmentData.bedrooms }}</strong>
+              <span>Bedrooms</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <mat-icon>bathtub</mat-icon>
+            <div>
+              <strong>{{ apartmentData.bathrooms }}</strong>
+              <span>Bathrooms</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <mat-icon>square_foot</mat-icon>
+            <div>
+              <strong>{{ apartmentData.squareFeet }}</strong>
+              <span>Sq Ft</span>
+            </div>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="description-section">
+          <h3>Description</h3>
+          <p>{{ apartmentData.description }}</p>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="features-section">
+          <h3>Features</h3>
+          <div class="features-list">
+            <div class="feature">
+              <mat-icon>{{ apartmentData.isFurnished ? 'check_circle' : 'cancel' }}</mat-icon>
+              <span>{{ apartmentData.isFurnished ? 'Furnished' : 'Not Furnished' }}</span>
+            </div>
+            <div class="feature">
+              <mat-icon>{{ apartmentData.isVegetarianPreferred ? 'check_circle' : 'cancel' }}</mat-icon>
+              <span>{{ apartmentData.isVegetarianPreferred ? 'Vegetarian Preferred' : 'No Dietary Preference' }}</span>
+            </div>
+            @if (apartmentData.isFeatured) {
+              <div class="feature">
+                <mat-icon>star</mat-icon>
+                <span>Featured Listing</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="amenities-section">
+          <h3>Amenities</h3>
+          <div class="amenities-list">
+            @for (amenity of apartmentData.amenities; track amenity) {
+              <mat-chip>
+                <mat-icon>check</mat-icon>
+                {{ amenity }}
+              </mat-chip>
+            }
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="contact-section">
+          <h3>Contact Information</h3>
+          <p><mat-icon>email</mat-icon> {{ apartmentData.landlordEmail }}</p>
+          <p><mat-icon>phone</mat-icon> {{ apartmentData.landlordPhone }}</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="preview-actions">
+      <button mat-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Edit Listing
+      </button>
+      <button mat-raised-button color="primary" (click)="submitApartment()">
+        <mat-icon>check</mat-icon>
+        Confirm & Submit
+      </button>
+    </div>
+  }
+</div>

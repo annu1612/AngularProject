@@ -1,0 +1,169 @@
+<div class="home-container">
+  <!-- Featured Carousel -->
+  @if (featuredApartments.length > 0) {
+    <div class="carousel-section">
+      <h2 class="section-title">Featured Apartments</h2>
+      <div class="carousel">
+        <div class="carousel-inner">
+          @for (apartment of featuredApartments; track apartment.id; let i = $index) {
+            @if (i === currentCarouselIndex()) {
+              <div class="carousel-item active" [routerLink]="['/apartment-details', apartment.id]">
+                <img [src]="apartment.photos[0]" [alt]="apartment.title">
+                <div class="carousel-caption">
+                  <h3>{{ apartment.title }}</h3>
+                  <p>{{ apartment.location }}, {{ apartment.city }}</p>
+                  <p class="price">${{ apartment.price }}/month</p>
+                </div>
+              </div>
+            }
+          }
+        </div>
+        
+        <button class="carousel-control prev" (click)="previousSlide()">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <button class="carousel-control next" (click)="nextSlide()">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+
+        <div class="carousel-indicators">
+          @for (apartment of featuredApartments; track apartment.id; let i = $index) {
+            <button 
+              [class.active]="i === currentCarouselIndex()"
+              (click)="goToSlide(i)">
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Search and Filter Section -->
+  <div class="search-filter-section">
+    <h2 class="section-title">Find Your Perfect Home</h2>
+    
+    <div class="search-bar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search by location</mat-label>
+        <input matInput [formControl]="searchControl" placeholder="Enter city, state, or area">
+        
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="sort-field">
+        <mat-label>Sort By</mat-label>
+        <mat-select [formControl]="sortControl">
+          <mat-option value="date-newest">Newest First</mat-option>
+          <mat-option value="date-oldest">Oldest First</mat-option>
+          <mat-option value="price-asc">Price: Low to High</mat-option>
+          <mat-option value="price-desc">Price: High to Low</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-raised-button color="accent" (click)="clearFilters()">
+    
+      </button>
+    </div>
+
+    <!-- Advanced Filters -->
+    <mat-expansion-panel class="filter-panel">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+    
+          Advanced Filters
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+      
+      <div class="filter-content">
+        <div class="amenities-filter">
+          <h4>Amenities</h4>
+          <div class="amenities-chips">
+            @for (amenity of amenitiesList; track amenity) {
+              <mat-chip 
+                [class.selected]="isAmenitySelected(amenity)"
+                (click)="toggleAmenity(amenity)">
+                {{ amenity }}
+              </mat-chip>
+            }
+          </div>
+        </div>
+      </div>
+    </mat-expansion-panel>
+  </div>
+
+  <!-- Listings Section -->
+  <div class="listings-section">
+    <div class="listings-header">
+      <h2 class="section-title">Available Apartments</h2>
+      <p class="results-count">{{ totalApartments }} apartments found</p>
+    </div>
+
+    @if (paginatedApartments.length > 0) {
+      <div class="apartments-grid">
+        @for (apartment of paginatedApartments; track apartment.id) {
+          <mat-card class="apartment-card" [routerLink]="['/apartment-details', apartment.id]">
+            <div class="card-image-container">
+              <img mat-card-image [src]="apartment.photos[0]" [alt]="apartment.title">
+              <button 
+                mat-icon-button 
+                class="favourite-btn"
+                [class.is-favourite]="isFavourite(apartment.id)"
+                (click)="toggleFavourite(apartment.id, $event)">
+                <mat-icon>{{ isFavourite(apartment.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
+              </button>
+            </div>
+            
+            <mat-card-content>
+              <h3 class="apartment-title">{{ apartment.title }}</h3>
+              <p class="apartment-location">
+                <mat-icon>location_on</mat-icon>
+                {{ apartment.location }}, {{ apartment.city }}, {{ apartment.state }}
+              </p>
+              
+              <div class="apartment-details">
+                <span><mat-icon>bed</mat-icon> {{ apartment.bedrooms }} Beds</span>
+                <span><mat-icon>bathtub</mat-icon> {{ apartment.bathrooms }} Baths</span>
+                <span><mat-icon>square_foot</mat-icon> {{ apartment.squareFeet }} sqft</span>
+              </div>
+
+              <div class="apartment-amenities">
+                @for (amenity of apartment.amenities.slice(0, 3); track amenity) {
+                  <mat-chip>{{ amenity }}</mat-chip>
+                }
+                @if (apartment.amenities.length > 3) {
+                  <mat-chip>+{{ apartment.amenities.length - 3 }} more</mat-chip>
+                }
+              </div>
+
+              <div class="card-footer">
+                <p class="apartment-price">${{ apartment.price }}<span>/month</span></p>
+                <button mat-raised-button color="primary" (click)="$event.stopPropagation()">
+                  View Details
+                </button>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        }
+      </div>
+
+      <!-- Pagination -->
+      <mat-paginator
+        [length]="totalApartments"
+        [pageSize]="pageSize"
+        [pageIndex]="pageIndex"
+        [pageSizeOptions]="[6, 12, 24]"
+        (page)="onPageChange($event)"
+        class="apartments-paginator">
+      </mat-paginator>
+    } @else {
+      <div class="no-results">
+        <mat-icon>search_off</mat-icon>
+        <h3>No apartments found</h3>
+        <p>Try adjusting your filters or search criteria</p>
+        <button mat-raised-button color="primary" (click)="clearFilters()">
+          Clear All Filters
+        </button>
+      </div>
+    }
+  </div>
+</div>
+

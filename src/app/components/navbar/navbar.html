@@ -1,0 +1,49 @@
+<mat-toolbar color="primary" class="navbar">
+  <div class="navbar-content">
+    <div class="logo-section">
+  
+      <span class="logo-text" routerLink="/home">Rent-Hub</span>
+    </div>
+
+    <div class="nav-links">
+      @if (authService.isAuthenticated()) {
+        <button mat-button routerLink="/home" routerLinkActive="active">
+        
+          Home
+        </button>
+        <button mat-button routerLink="/favourites" routerLinkActive="active">
+    
+          Favourites
+        </button>
+        <button mat-button routerLink="/apartment-form" routerLinkActive="active">
+          
+          Post Apartment
+        </button>
+        
+        <button mat-icon-button [matMenuTriggerFor]="userMenu" class="user-menu-button">
+        
+        </button>
+
+      
+        <mat-menu #userMenu="matMenu">
+          <div class="user-info">
+            <p>{{ authService.getCurrentUserName() }}</p>
+          </div>
+          <button mat-menu-item (click)="logout()">
+          
+            Logout
+          </button>
+        </mat-menu>
+      } @else {
+        <button mat-button routerLink="/login" routerLinkActive="active">
+      
+          Login
+        </button>
+        <button mat-raised-button color="accent" routerLink="/signup" routerLinkActive="active">
+          Sign Up
+        </button>
+      }
+    </div>
+  </div>
+</mat-toolbar>
+
